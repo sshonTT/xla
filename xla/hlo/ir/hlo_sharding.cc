@@ -157,10 +157,7 @@ HloSharding HloSharding::PartialTile(
     const TileAssignment& tile_assignment_last_dim_replicate,
     absl::Span<const OpMetadata> metadata) {
   const size_t num_elements = tile_assignment_last_dim_replicate.num_elements();
-  if (tile_assignment_last_dim_replicate.num_dimensions() == 1 ||
-      tile_assignment_last_dim_replicate.dimensions().back() == num_elements) {
-    return Replicate(metadata);
-  }
+
   if (tile_assignment_last_dim_replicate.dimensions().back() == 1) {
     auto new_tile_dims = tile_assignment_last_dim_replicate.dimensions();
     new_tile_dims.remove_suffix(1);
@@ -222,9 +219,6 @@ HloSharding HloSharding::Subgroup(
           0, tile_assignment.num_dimensions() - subgroup_types.size())) == 1) {
     if (subgroup_types[0] == OpSharding::MANUAL) {
       return Manual(metadata);
-    }
-    if (subgroup_types[0] == OpSharding::REPLICATED) {
-      return Replicate(metadata);
     }
   }
   // Normalize the subgroups to simplify two cases:
